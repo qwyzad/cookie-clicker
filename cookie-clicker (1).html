@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cookie Clicker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #f0d47a;
+    --gold-dark: #c8a030;
+    --gold-glow: rgba(240,212,122,0.3);
+    --cream: #faf0d8;
+    --bg: #0d0a06;
+    --bg2: #1a1408;
+    --bg3: #231a0e;
+    --bg4: #2e2212;
+    --border: rgba(240,212,122,0.25);
+    --border-bright: rgba(240,212,122,0.6);
+    --text: #f2e8d0;
+    --text-muted: #c0a878;
+    --red: #e04848;
+    --green: #6abf6a;
+    --purple: #b080d8;
+  }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 320px 1fr 300px;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  /* Animated starfield */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(232,201,106,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 60%, rgba(232,201,106,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 15%, rgba(232,201,106,0.35) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 75%, rgba(232,201,106,0.25) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 40%, rgba(232,201,106,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 85%, rgba(232,201,106,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 35%, rgba(232,201,106,0.35) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+    animation: twinkle 4s ease-in-out infinite alternate;
+  }
+
+  @keyframes twinkle {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
+  }
+
+  /* HEADER */
+  header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 2rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,10,6,0.95);
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 10;
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 2rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-family: 'Cinzel', serif;
+    letter-spacing: 1px;
+  }
+
+  .header-stats span { color: var(--gold); font-weight: 600; }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--red);
+    color: var(--red);
+    padding: 0.4rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { background: var(--red); color: white; }
+
+  /* LEFT PANEL - Stats */
+  .left-panel {
+    grid-row: 2;
+    padding: 1.5rem 1rem;
+    border-right: 1px solid var(--border);
+    background: rgba(13,10,6,0.7);
+    overflow-y: auto;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .panel-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+    opacity: 0.85;
+  }
+
+  .big-cookie-count {
+    text-align: center;
+  }
+
+  .big-cookie-count .count {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    color: var(--gold);
+    font-weight: 700;
+    line-height: 1.1;
+    text-shadow: 0 0 20px var(--gold-glow);
+  }
+
+  .big-cookie-count .unit {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    font-family: 'Cinzel', serif;
+  }
+
+  .cps-display {
+    text-align: center;
+    padding: 0.75rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  .cps-display .cps-num {
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    color: var(--purple);
+    font-weight: 600;
+  }
+
+  .cps-display .cps-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    margin-top: 2px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .stat-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.6rem;
+    text-align: center;
+  }
+
+  .stat-box .val {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    color: var(--cream);
+    font-weight: 600;
+  }
+
+  .stat-box .lbl {
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Achievement badges */
+  .achievements-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .badge {
+    background: var(--bg4);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.65rem;
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    transition: all 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .badge:hover {
+    background: #3a2a14;
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(240,212,122,0.2);
+  }
+
+  .badge.locked {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+    color: var(--text-muted);
+    border-color: rgba(192,168,120,0.3);
+    cursor: pointer;
+  }
+
+  .badge.locked:hover {
+    opacity: 0.65;
+    transform: translateY(-1px);
+    box-shadow: none;
+  }
+
+  .badge.cheater {
+    border-color: var(--red) !important;
+    color: var(--red) !important;
+    background: rgba(201,64,64,0.1) !important;
+    animation: cheaterPulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes cheaterPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(201,64,64,0.3); }
+    50% { box-shadow: 0 0 16px rgba(201,64,64,0.7); }
+  }
+
+  /* Achievement Modal */
+  .ach-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .ach-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .ach-modal {
+    background: var(--bg2);
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    padding: 2rem;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+    position: relative;
+    transform: scale(0.9);
+    transition: transform 0.2s;
+  }
+
+  .ach-overlay.open .ach-modal { transform: scale(1); }
+
+  .ach-modal.cheater-modal {
+    border-color: var(--red);
+    box-shadow: 0 0 40px rgba(201,64,64,0.35);
+  }
+
+  .ach-modal-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .ach-modal-close:hover { color: var(--text); }
+
+  .ach-modal-icon {
+    font-size: 3.5rem;
+    line-height: 1;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .ach-modal-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 0.5rem;
+  }
+
+  .ach-modal-name.cheater-name { color: var(--red); }
+
+  .ach-modal-status {
+    display: inline-block;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    font-family: 'Cinzel', serif;
+    padding: 0.2rem 0.75rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+
+  .ach-modal-status.earned {
+    background: rgba(90,168,90,0.15);
+    color: var(--green);
+    border: 1px solid rgba(90,168,90,0.3);
+  }
+
+  .ach-modal-status.locked {
+    background: rgba(138,122,96,0.15);
+    color: var(--text-muted);
+    border: 1px solid rgba(138,122,96,0.2);
+  }
+
+  .ach-modal-status.cheater-status {
+    background: rgba(201,64,64,0.15);
+    color: var(--red);
+    border: 1px solid rgba(201,64,64,0.3);
+  }
+
+  .ach-modal-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0.75rem 0;
+  }
+
+  .ach-modal-desc {
+    font-size: 0.82rem;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 0.75rem;
+  }
+
+  .ach-modal-hint {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-style: italic;
+    line-height: 1.5;
+    padding: 0.5rem 0.75rem;
+    background: var(--bg3);
+    border-radius: 6px;
+    border-left: 2px solid var(--gold-dark);
+  }
+
+  .ach-modal-hint.cheater-hint {
+    border-left-color: var(--red);
+    color: #b06060;
+  }
+
+  /* CENTER - Cookie */
+  .center-panel {
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .cookie-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Orbiting ring */
+  .orbit-ring {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    animation: orbit-spin 20s linear infinite;
+    pointer-events: none;
+  }
+
+  .orbit-ring::before, .orbit-ring::after {
+    content: '✦';
+    position: absolute;
+    color: var(--gold);
+    font-size: 10px;
+    opacity: 0.6;
+  }
+  .orbit-ring::before { top: -6px; left: 50%; transform: translateX(-50%); }
+  .orbit-ring::after { bottom: -6px; left: 50%; transform: translateX(-50%); }
+
+  @keyframes orbit-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .cookie-btn {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(ellipse at 35% 35%, #c8842a 0%, #8b5620 45%, #6b3e14 75%, #4a2a0a 100%);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.08s ease;
+    box-shadow:
+      0 0 0 4px rgba(200,132,42,0.2),
+      0 0 40px rgba(200,132,42,0.15),
+      inset 0 -8px 20px rgba(0,0,0,0.5),
+      inset 0 8px 20px rgba(255,220,160,0.1);
+    font-size: 9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .cookie-btn:active { transform: scale(0.92); }
+  .cookie-btn:hover { box-shadow:
+    0 0 0 4px rgba(200,132,42,0.35),
+    0 0 60px rgba(200,132,42,0.3),
+    inset 0 -8px 20px rgba(0,0,0,0.5),
+    inset 0 8px 20px rgba(255,220,160,0.15);
+  }
+
+  /* Chocolate chip decoration */
+  .chip {
+    position: absolute;
+    width: 14px;
+    height: 10px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: #3d2010;
+    box-shadow: inset 0 2px 3px rgba(0,0,0,0.5);
+  }
+
+  .click-hint {
+    margin-top: 1.5rem;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 0.8; } }
+
+  /* Floating +1 particles */
+  .float-text {
+    position: absolute;
+    pointer-events: none;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    color: var(--gold);
+    font-size: 1rem;
+    text-shadow: 0 0 10px var(--gold-glow);
+    animation: floatUp 1s ease-out forwards;
+    z-index: 100;
+    user-select: none;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(0.7); }
+  }
+
+  /* RIGHT PANEL - Shop */
+  .right-panel {
+    grid-row: 2;
+    border-left: 1px solid var(--border);
+    background: rgba(13,10,6,0.7);
+    overflow-y: auto;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .shop-header {
+    padding: 1rem 1rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(13,10,6,0.95);
+    backdrop-filter: blur(10px);
+    z-index: 5;
+  }
+
+  .shop-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 0.4rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-muted);
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .tab-btn.active {
+    background: var(--bg4);
+    border-color: var(--border-bright);
+    color: var(--gold);
+  }
+
+  .shop-body {
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+  }
+
+  /* Shop item */
+  .shop-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shop-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gold-dark);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .shop-item:hover::before { opacity: 1; }
+
+  .shop-item:hover {
+    border-color: var(--border-bright);
+    background: var(--bg4);
+    transform: translateX(2px);
+  }
+
+  .shop-item.can-afford { border-color: rgba(232,201,106,0.35); }
+
+  .shop-item.cannot-afford {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .shop-item.cannot-afford:hover {
+    transform: none;
+    border-color: var(--border);
+    background: var(--bg3);
+  }
+  .shop-item.cannot-afford::before { display: none; }
+
+  .shop-item-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .item-icon { font-size: 1.4rem; line-height: 1; }
+
+  .item-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.77rem;
+    color: var(--cream);
+    font-weight: 600;
+    flex: 1;
+  }
+
+  .item-count {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--gold);
+    min-width: 20px;
+    text-align: right;
+  }
+
+  .item-desc {
+    font-size: 0.67rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin-bottom: 0.4rem;
+  }
+
+  .item-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .item-cost {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .item-cps {
+    font-size: 0.63rem;
+    color: var(--text-muted);
+  }
+
+  /* Upgrade items (tab 2) */
+  .upgrade-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .upgrade-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(232,201,106,0.05));
+    pointer-events: none;
+  }
+
+  .upgrade-item:hover {
+    border-color: var(--border-bright);
+    background: var(--bg4);
+    transform: translateX(2px);
+  }
+
+  .upgrade-item.can-afford { border-color: rgba(155,111,196,0.45); }
+
+  .upgrade-item.cannot-afford {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .upgrade-item.cannot-afford:hover { transform: none; border-color: var(--border); background: var(--bg3); }
+
+  .upgrade-item.purchased {
+    opacity: 0.3;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .upgrade-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    color: var(--purple);
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+  }
+
+  .upgrade-desc {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin-bottom: 0.35rem;
+  }
+
+  .upgrade-cost {
+    font-family: 'Cinzel', serif;
+    font-size: 0.67rem;
+    color: var(--gold);
+  }
+
+  /* Milestone bar */
+  .milestone-bar {
+    margin: 0.5rem 0;
+    padding: 0.75rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  .milestone-bar .title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .progress-track {
+    background: var(--bg);
+    border-radius: 3px;
+    height: 6px;
+    overflow: hidden;
+    margin-bottom: 0.4rem;
+    border: 1px solid rgba(240,212,122,0.15);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  .progress-label {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-align: right;
+    font-family: 'Cinzel', serif;
+  }
+
+  /* Notification toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg4);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    color: var(--gold);
+    z-index: 1000;
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    text-align: center;
+    max-width: 320px;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+
+  /* Golden shimmer on the cookie button periodically */
+  @keyframes shimmer {
+    0% { box-shadow: 0 0 0 4px rgba(200,132,42,0.2), 0 0 40px rgba(200,132,42,0.15), inset 0 -8px 20px rgba(0,0,0,0.5), inset 0 8px 20px rgba(255,220,160,0.1); }
+    50% { box-shadow: 0 0 0 8px rgba(232,201,106,0.35), 0 0 80px rgba(232,201,106,0.4), inset 0 -8px 20px rgba(0,0,0,0.5), inset 0 8px 20px rgba(255,220,160,0.2); }
+    100% { box-shadow: 0 0 0 4px rgba(200,132,42,0.2), 0 0 40px rgba(200,132,42,0.15), inset 0 -8px 20px rgba(0,0,0,0.5), inset 0 8px 20px rgba(255,220,160,0.1); }
+  }
+
+  .cookie-btn.glow { animation: shimmer 1.5s ease-in-out infinite; }
+
+  .section-divider {
+    font-family: 'Cinzel', serif;
+    font-size: 0.58rem;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    text-align: center;
+    padding: 0.25rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin: 0.25rem 0;
+  }
+
+  .golden-cookie {
+    position: fixed;
+    cursor: pointer;
+    font-size: 2.5rem;
+    animation: floatGolden 15s linear, goldenPulse 0.8s ease-in-out infinite alternate;
+    z-index: 500;
+    user-select: none;
+    filter: drop-shadow(0 0 12px gold);
+  }
+
+  @keyframes floatGolden {
+    0% { opacity: 0; transform: scale(0.5); }
+    5% { opacity: 1; transform: scale(1); }
+    90% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes goldenPulse {
+    from { filter: drop-shadow(0 0 8px gold); }
+    to { filter: drop-shadow(0 0 20px #ffdd00); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍪 The Sacred Cookie</h1>
+  <div class="header-stats">
+    <div>ALL TIME: <span id="all-time">0</span> cookies</div>
+    <div>CLICKED: <span id="total-clicks">0</span> times</div>
+  </div>
+  <button class="reset-btn" onclick="resetGame()">RESET RITUAL</button>
+</header>
+
+<!-- LEFT PANEL -->
+<aside class="left-panel">
+  <div class="panel-title">📊 The Ledger</div>
+
+  <div class="big-cookie-count">
+    <div class="count" id="cookie-count">0</div>
+    <div class="unit">sacred cookies</div>
+  </div>
+
+  <div class="cps-display">
+    <div class="cps-num" id="cps-display">0</div>
+    <div class="cps-label">cookies per second</div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="val" id="stat-click-power">1</div>
+      <div class="lbl">click power</div>
+    </div>
+    <div class="stat-box">
+      <div class="val" id="stat-multiplier">×1.0</div>
+      <div class="lbl">multiplier</div>
+    </div>
+    <div class="stat-box">
+      <div class="val" id="stat-buildings">0</div>
+      <div class="lbl">buildings</div>
+    </div>
+    <div class="stat-box">
+      <div class="val" id="stat-upgrades">0</div>
+      <div class="lbl">upgrades</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel-title">🏆 Next Milestone</div>
+    <div class="milestone-bar" id="milestone-bar">
+      <div class="title" id="milestone-title">HUMBLE BAKER</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="progress-label" id="progress-label">0 / 100</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel-title">🎖 Achievements</div>
+    <div class="achievements-list" id="achievements-list"></div>
+  </div>
+</aside>
+
+<!-- CENTER -->
+<main class="center-panel" id="center-panel">
+  <div class="cookie-wrapper">
+    <div class="orbit-ring"></div>
+    <button class="cookie-btn" id="cookie-btn" onclick="clickCookie(event)">
+      🍪
+      <div class="chip" style="top:55px;left:60px;transform:rotate(-15deg)"></div>
+      <div class="chip" style="top:80px;right:55px;transform:rotate(20deg)"></div>
+      <div class="chip" style="bottom:70px;left:80px;transform:rotate(5deg)"></div>
+      <div class="chip" style="bottom:60px;right:70px;transform:rotate(-30deg)"></div>
+      <div class="chip" style="top:100px;left:40px;transform:rotate(10deg)"></div>
+    </button>
+  </div>
+  <div class="click-hint">Click to bake</div>
+</main>
+
+<!-- RIGHT PANEL - SHOP -->
+<aside class="right-panel">
+  <div class="shop-header">
+    <div class="panel-title">🏪 The Arcane Market</div>
+    <div class="shop-tabs">
+      <button class="tab-btn active" onclick="switchTab('buildings')" id="tab-buildings">Buildings</button>
+      <button class="tab-btn" onclick="switchTab('upgrades')" id="tab-upgrades">Upgrades</button>
+    </div>
+  </div>
+  <div class="shop-body" id="shop-body"></div>
+</aside>
+
+<!-- Achievement Modal -->
+<div class="ach-overlay" id="ach-overlay" onclick="closeAchModal(event)">
+  <div class="ach-modal" id="ach-modal">
+    <button class="ach-modal-close" onclick="closeAchModalDirect()">✕</button>
+    <span class="ach-modal-icon" id="ach-modal-icon">🍪</span>
+    <div class="ach-modal-name" id="ach-modal-name">Achievement</div>
+    <span class="ach-modal-status" id="ach-modal-status">Locked</span>
+    <hr class="ach-modal-divider">
+    <div class="ach-modal-desc" id="ach-modal-desc"></div>
+    <div class="ach-modal-hint" id="ach-modal-hint"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  cookies: 0,
+  allTime: 0,
+  clicks: 0,
+  cps: 0,
+  clickPower: 1,
+  multiplier: 1,
+  upgrades: {},
+  buildings: {},
+  lastGoldenCookie: 0,
+  goldenMultiplierEnd: 0,
+  goldenCookiesClicked: 0,
+  cheaterDetected: false,
+  maxCps: 0,
+};
+
+const BUILDINGS = [
+  { id: 'cursor', name: 'Enchanted Cursor', icon: '👆', desc: 'An ancient cursor that clicks for you in your sleep.', baseCost: 15, baseCps: 0.1 },
+  { id: 'grandma', name: 'Cookie Grandma', icon: '👵', desc: 'A sweet old lady baking with dark sorcery.', baseCost: 100, baseCps: 0.5 },
+  { id: 'farm', name: 'Cookie Farm', icon: '🌾', desc: 'Vast fields of enchanted sugar wheat.', baseCost: 500, baseCps: 4 },
+  { id: 'mine', name: 'Sugar Mine', icon: '⛏️', desc: 'Dwarves digging deep for chocolate ore.', baseCost: 2000, baseCps: 10 },
+  { id: 'factory', name: 'Biscuit Factory', icon: '🏭', desc: 'Industrial-grade arcane baking machines.', baseCost: 8000, baseCps: 40 },
+  { id: 'bank', name: 'Cookie Bank', icon: '🏦', desc: 'Interest compounds in the currency of dough.', baseCost: 30000, baseCps: 100 },
+  { id: 'temple', name: 'Sacred Temple', icon: '⛩️', desc: 'Priests chant to the Great Cookie Deity.', baseCost: 150000, baseCps: 400 },
+  { id: 'wizard', name: 'Wizard Tower', icon: '🧙', desc: 'Summons cookies from the ethereal plane.', baseCost: 750000, baseCps: 1600 },
+  { id: 'shipment', name: 'Cookie Shipment', icon: '🚀', desc: 'Cookies delivered from distant galaxies.', baseCost: 5000000, baseCps: 6500 },
+  { id: 'alchemy', name: 'Alchemy Lab', icon: '⚗️', desc: 'Transmutes base metals into pure cookie essence.', baseCost: 40000000, baseCps: 25000 },
+];
+
+const UPGRADES = [
+  { id: 'better_cursor', name: 'Reinforced Clicking Finger', icon: '💪', desc: 'Double your click power.', cost: 50, effect: () => { state.clickPower *= 2; }, req: () => state.clicks >= 25 },
+  { id: 'cursor2', name: 'Arcane Click Gauntlet', icon: '🧤', desc: 'Click power ×5.', cost: 500, effect: () => { state.clickPower *= 5; }, req: () => state.clicks >= 100 },
+  { id: 'cursor3', name: 'The Golden Hand', icon: '✋', desc: 'Click power ×10.', cost: 10000, effect: () => { state.clickPower *= 10; }, req: () => state.clicks >= 500 },
+  { id: 'grandma_boost', name: 'Grandma\'s Secret Recipe', icon: '📜', desc: 'Grandmas produce 2× cookies.', cost: 1000, effect: () => { rebuildCps(); }, req: () => (state.buildings['grandma'] || 0) >= 1 },
+  { id: 'grandma_boost2', name: 'Coven of Grandmas', icon: '👵👵', desc: 'Grandmas produce 5× cookies.', cost: 20000, effect: () => { rebuildCps(); }, req: () => (state.buildings['grandma'] || 0) >= 5 },
+  { id: 'farm_boost', name: 'Enchanted Soil', icon: '🌱', desc: 'Farms produce 3× cookies.', cost: 5000, effect: () => { rebuildCps(); }, req: () => (state.buildings['farm'] || 0) >= 1 },
+  { id: 'farm_boost2', name: 'Crop Circles', icon: '🌀', desc: 'Farms produce 5× more.', cost: 80000, effect: () => { rebuildCps(); }, req: () => (state.buildings['farm'] || 0) >= 5 },
+  { id: 'mine_boost', name: 'Deeper Shafts', icon: '⛏️', desc: 'Mines produce 3× cookies.', cost: 15000, effect: () => { rebuildCps(); }, req: () => (state.buildings['mine'] || 0) >= 1 },
+  { id: 'global_mult1', name: 'Global Warming (Cookie Edition)', icon: '🌡️', desc: 'All production ×1.5.', cost: 100000, effect: () => { state.multiplier *= 1.5; rebuildCps(); }, req: () => state.allTime >= 50000 },
+  { id: 'global_mult2', name: 'Temporal Distortion', icon: '⏳', desc: 'All production ×2.', cost: 500000, effect: () => { state.multiplier *= 2; rebuildCps(); }, req: () => state.allTime >= 200000 },
+  { id: 'global_mult3', name: 'Cookie Singularity', icon: '🌌', desc: 'All production ×3.', cost: 5000000, effect: () => { state.multiplier *= 3; rebuildCps(); }, req: () => state.allTime >= 2000000 },
+  { id: 'factory_boost', name: 'Automated Arms', icon: '🦾', desc: 'Factories produce 4× cookies.', cost: 200000, effect: () => { rebuildCps(); }, req: () => (state.buildings['factory'] || 0) >= 1 },
+  { id: 'bank_boost', name: 'Insider Trading', icon: '📈', desc: 'Banks produce 3× cookies.', cost: 1000000, effect: () => { rebuildCps(); }, req: () => (state.buildings['bank'] || 0) >= 1 },
+  { id: 'temple_boost', name: 'Unholy Communion', icon: '🕯️', desc: 'Temples produce 5× cookies.', cost: 5000000, effect: () => { rebuildCps(); }, req: () => (state.buildings['temple'] || 0) >= 1 },
+  { id: 'auto_click', name: 'The Clicking Familiar', icon: '👁️', desc: 'Auto-clicks once per second.', cost: 2500, effect: () => {}, req: () => state.allTime >= 1000 },
+  { id: 'auto_click2', name: 'Army of Familiars', icon: '👁️👁️', desc: 'Auto-clicks 5× per second.', cost: 50000, effect: () => {}, req: () => state.allTime >= 30000 },
+  { id: 'lucky_clicks', name: 'Lucky Charms', icon: '🍀', desc: 'Each click has 5% chance to crit ×10.', cost: 25000, effect: () => {}, req: () => state.clicks >= 1000 },
+];
+
+const ACHIEVEMENTS = [
+  {
+    id: 'first_click', name: 'First Bite', icon: '🍪',
+    desc: 'Every legend starts somewhere. You reached out, you clicked, and the Sacred Cookie trembled.',
+    hint: 'Click the cookie just once. Go on. You know you want to.',
+    check: () => state.clicks >= 1,
+  },
+  {
+    id: '100_clicks', name: 'Devoted', icon: '👏',
+    desc: 'One hundred clicks. Your finger grows calloused. The cookie grows wary. A strange respect forms between you.',
+    hint: 'Click the cookie 100 times total.',
+    check: () => state.clicks >= 100,
+  },
+  {
+    id: '1000_clicks', name: 'Fanatic', icon: '🔥',
+    desc: 'You\'ve clicked a thousand times. Friends have stopped calling. You don\'t notice. The cookie does.',
+    hint: 'Click the cookie 1,000 times. No shortcuts.',
+    check: () => state.clicks >= 1000,
+  },
+  {
+    id: '10000_clicks', name: 'Ascended Clicker', icon: '⚡',
+    desc: 'Ten thousand clicks. Your hand has transcended mortal pain. You ARE the click. The click IS you.',
+    hint: 'Click the cookie 10,000 times. Or... find another way.',
+    check: () => state.clicks >= 10000,
+  },
+  {
+    id: '100_cookies', name: 'Sweet Taste', icon: '😋',
+    desc: 'Your first hundred cookies. The sugar hits your arcane bloodstream. You understand, now, why they call it sacred.',
+    hint: 'Bake 100 cookies in total across your entire session.',
+    check: () => state.allTime >= 100,
+  },
+  {
+    id: '10k_cookies', name: 'Bakery of Whispers', icon: '🏪',
+    desc: 'Ten thousand cookies have passed through your hands. Word spreads through dark markets. Buyers emerge from shadows.',
+    hint: 'Accumulate 10,000 total cookies baked. Buildings help greatly.',
+    check: () => state.allTime >= 10000,
+  },
+  {
+    id: '1m_cookies', name: 'Cookie Lord', icon: '👑',
+    desc: 'A million cookies. You now sit upon a throne of crumbs. Lesser bakers kneel. The air smells of warm dough and power.',
+    hint: 'Bake 1,000,000 cookies total. Invest in buildings and upgrades.',
+    check: () => state.allTime >= 1000000,
+  },
+  {
+    id: '100m_cookies', name: 'Cookie Deity', icon: '🌟',
+    desc: 'One hundred million cookies. Reality bends to your will. Galaxies are slowly becoming cookie-shaped. Is this what you wanted?',
+    hint: 'Bake 100,000,000 cookies total. You\'ll need everything working for you.',
+    check: () => state.allTime >= 100000000,
+  },
+  {
+    id: 'first_building', name: 'First Disciple', icon: '🤝',
+    desc: 'You\'ve taught another to bake in your name. The cookies flow even when your hands rest. The prophecy begins.',
+    hint: 'Purchase any building from the Arcane Market.',
+    check: () => Object.values(state.buildings).reduce((a,b)=>a+b,0) >= 1,
+  },
+  {
+    id: '10_buildings', name: 'Cookie Empire', icon: '🏰',
+    desc: 'Ten structures rise in your name. A sprawling empire of sugar and shadow. Peasants bake in your honor without knowing your face.',
+    hint: 'Own 10 buildings total across all types.',
+    check: () => Object.values(state.buildings).reduce((a,b)=>a+b,0) >= 10,
+  },
+  {
+    id: '50_buildings', name: 'Dynasty of Dough', icon: '⚜️',
+    desc: 'Fifty buildings. An empire spanning continents, dimensions, and at least two astral planes. The economy is just cookies now.',
+    hint: 'Own 50 buildings total. Upgrade wisely.',
+    check: () => Object.values(state.buildings).reduce((a,b)=>a+b,0) >= 50,
+  },
+  {
+    id: 'golden', name: 'Fortune\'s Gamble', icon: '✨',
+    desc: 'You\'ve purchased the Lucky Charms upgrade and embraced the chaos of the crit. Fortune favors the bold baker.',
+    hint: 'Purchase the "Lucky Charms" upgrade from the upgrades shop.',
+    check: () => !!state.upgrades['lucky_clicks'],
+  },
+  {
+    id: 'golden_cookie', name: 'Star-Touched', icon: '🌠',
+    desc: 'You spotted the golden star among shadows and seized it before it vanished. The cookie gods smile upon your greed.',
+    hint: 'Click a Golden Cookie when it randomly appears on screen.',
+    check: () => state.goldenCookiesClicked >= 1,
+  },
+  {
+    id: 'speed_demon', name: 'Velocity Baker', icon: '💨',
+    desc: 'Your clicks blur together into a single sustained roar. The cookie can barely keep up. Neither can your wrist.',
+    hint: 'Click faster than 8 times per second. Your fingers must be truly dedicated.',
+    check: () => state.maxCps >= 8,
+  },
+  {
+    id: 'all_buildings', name: 'Complete Arsenal', icon: '⚙️',
+    desc: 'Every type of building stands in your domain. From humble cursors to forbidden alchemy. You lack nothing. Except perhaps friends.',
+    hint: 'Purchase at least one of every type of building.',
+    check: () => BUILDINGS.every(b => (state.buildings[b.id] || 0) >= 1),
+  },
+  {
+    id: 'cheater', name: 'The Cheater', icon: '💀',
+    desc: 'We see you. The cookie sees you. Your autoclicker has been logged in the Great Ledger of Shame. The crumbs of your integrity lie scattered.',
+    hint: '...you already know what you did.',
+    check: () => !!state.cheaterDetected,
+    isCheater: true,
+  },
+];
+
+let currentTab = 'buildings';
+let toastTimeout;
+let earnedAchievements = new Set();
+
+function fmt(n) {
+  if (n >= 1e12) return (n/1e12).toFixed(2) + 'T';
+  if (n >= 1e9) return (n/1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n/1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1) + 'K';
+  return Math.floor(n).toLocaleString();
+}
+
+function getBuildingCost(b, owned) {
+  return Math.ceil(b.baseCost * Math.pow(1.15, owned));
+}
+
+function getBuildingCps(b, owned) {
+  let mult = 1;
+  if (b.id === 'grandma') {
+    if (state.upgrades['grandma_boost']) mult *= 2;
+    if (state.upgrades['grandma_boost2']) mult *= 5;
+  }
+  if (b.id === 'farm') {
+    if (state.upgrades['farm_boost']) mult *= 3;
+    if (state.upgrades['farm_boost2']) mult *= 5;
+  }
+  if (b.id === 'mine') {
+    if (state.upgrades['mine_boost']) mult *= 3;
+  }
+  if (b.id === 'factory') {
+    if (state.upgrades['factory_boost']) mult *= 4;
+  }
+  if (b.id === 'bank') {
+    if (state.upgrades['bank_boost']) mult *= 3;
+  }
+  if (b.id === 'temple') {
+    if (state.upgrades['temple_boost']) mult *= 5;
+  }
+  return b.baseCps * owned * mult * state.multiplier;
+}
+
+function rebuildCps() {
+  let total = 0;
+  BUILDINGS.forEach(b => {
+    const owned = state.buildings[b.id] || 0;
+    total += getBuildingCps(b, owned);
+  });
+  if (state.upgrades['auto_click']) total += state.clickPower * 1;
+  if (state.upgrades['auto_click2']) total += state.clickPower * 5;
+  state.cps = total;
+}
+
+// Autoclicker detection
+const clickTimestamps = [];
+function trackClickRate() {
+  const now = Date.now();
+  clickTimestamps.push(now);
+  // Keep only last 1 second of clicks
+  while (clickTimestamps.length && clickTimestamps[0] < now - 1000) clickTimestamps.shift();
+  const rate = clickTimestamps.length;
+  if (rate > state.maxCps) state.maxCps = rate;
+  // Cheater threshold: >15 clicks/sec is basically impossible by hand
+  if (rate >= 15 && !state.cheaterDetected) {
+    state.cheaterDetected = true;
+  }
+}
+
+function clickCookie(e) {
+  trackClickRate();
+  let power = state.clickPower;
+  if (state.upgrades['lucky_clicks'] && Math.random() < 0.05) {
+    power *= 10;
+    showToast('💥 CRITICAL CLICK! ×10 cookies!');
+  }
+  if (Date.now() < state.goldenMultiplierEnd) {
+    power *= 7;
+  }
+  state.cookies += power;
+  state.allTime += power;
+  state.clicks++;
+
+  const span = document.createElement('div');
+  span.className = 'float-text';
+  span.textContent = '+' + fmt(power);
+  span.style.left = (e.clientX - 20) + 'px';
+  span.style.top = (e.clientY - 20) + 'px';
+  document.body.appendChild(span);
+  setTimeout(() => span.remove(), 1000);
+
+  updateUI();
+  checkAchievements();
+}
+
+function renderAchievements() {
+  const list = document.getElementById('achievements-list');
+  list.innerHTML = '';
+  ACHIEVEMENTS.forEach(a => {
+    const earned = a.check();
+    const div = document.createElement('div');
+    let cls = 'badge' + (earned ? '' : ' locked') + (a.isCheater && earned ? ' cheater' : '');
+    div.className = cls;
+    div.innerHTML = a.icon + ' ' + a.name;
+    div.title = earned ? a.name : '???';
+    div.onclick = () => openAchModal(a, earned);
+    list.appendChild(div);
+  });
+}
+
+function openAchModal(a, earned) {
+  const overlay = document.getElementById('ach-overlay');
+  const modal = document.getElementById('ach-modal');
+  document.getElementById('ach-modal-icon').textContent = earned ? a.icon : '🔒';
+  const nameEl = document.getElementById('ach-modal-name');
+  nameEl.textContent = earned ? a.name : (a.isCheater ? '???' : a.name);
+  nameEl.className = 'ach-modal-name' + (a.isCheater && earned ? ' cheater-name' : '');
+
+  const statusEl = document.getElementById('ach-modal-status');
+  if (a.isCheater && earned) {
+    statusEl.textContent = '⚠ EXPOSED';
+    statusEl.className = 'ach-modal-status cheater-status';
+  } else if (earned) {
+    statusEl.textContent = '✓ Achieved';
+    statusEl.className = 'ach-modal-status earned';
+  } else {
+    statusEl.textContent = '⌛ Locked';
+    statusEl.className = 'ach-modal-status locked';
+  }
+
+  document.getElementById('ach-modal-desc').textContent = earned ? a.desc : 'This achievement has not yet been unlocked. The path forward is obscured by shadow...';
+  const hintEl = document.getElementById('ach-modal-hint');
+  hintEl.textContent = '💡 ' + (a.hint || 'Keep playing to discover this secret.');
+  hintEl.className = 'ach-modal-hint' + (a.isCheater && earned ? ' cheater-hint' : '');
+
+  modal.className = 'ach-modal' + (a.isCheater && earned ? ' cheater-modal' : '');
+
+  overlay.classList.add('open');
+}
+
+function closeAchModal(e) {
+  if (e.target === document.getElementById('ach-overlay')) {
+    document.getElementById('ach-overlay').classList.remove('open');
+  }
+}
+
+function closeAchModalDirect() {
+  document.getElementById('ach-overlay').classList.remove('open');
+}
+
+function checkAchievements() {
+  ACHIEVEMENTS.forEach(a => {
+    if (!earnedAchievements.has(a.id) && a.check()) {
+      earnedAchievements.add(a.id);
+      if (a.isCheater) {
+        showToast('💀 Achievement unlocked: THE CHEATER. We know.');
+      } else {
+        showToast('🏆 Achievement unlocked: ' + a.name + '!');
+      }
+    }
+  });
+}
+
+function buyBuilding(id) {
+  const b = BUILDINGS.find(x => x.id === id);
+  const owned = state.buildings[id] || 0;
+  const cost = getBuildingCost(b, owned);
+  if (state.cookies < cost) return;
+  state.cookies -= cost;
+  state.buildings[id] = owned + 1;
+  rebuildCps();
+  updateUI();
+  checkAchievements();
+  showToast(`${b.icon} ${b.name} acquired!`);
+}
+
+function buyUpgrade(id) {
+  const u = UPGRADES.find(x => x.id === id);
+  if (!u || state.upgrades[id] || state.cookies < u.cost) return;
+  state.cookies -= u.cost;
+  state.upgrades[id] = true;
+  u.effect();
+  rebuildCps();
+  updateUI();
+  checkAchievements();
+  showToast(`✨ ${u.name} unlocked!`);
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-buildings').classList.toggle('active', tab === 'buildings');
+  document.getElementById('tab-upgrades').classList.toggle('active', tab === 'upgrades');
+  renderShop();
+}
+
+function renderShop() {
+  const body = document.getElementById('shop-body');
+  body.innerHTML = '';
+
+  if (currentTab === 'buildings') {
+    BUILDINGS.forEach(b => {
+      const owned = state.buildings[b.id] || 0;
+      const cost = getBuildingCost(b, owned);
+      const canAfford = state.cookies >= cost;
+      const cps = getBuildingCps(b, 1);
+
+      const div = document.createElement('div');
+      div.className = 'shop-item ' + (canAfford ? 'can-afford' : 'cannot-afford');
+      div.onclick = () => buyBuilding(b.id);
+      div.innerHTML = `
+        <div class="shop-item-header">
+          <div class="item-icon">${b.icon}</div>
+          <div class="item-name">${b.name}</div>
+          <div class="item-count">${owned || ''}</div>
+        </div>
+        <div class="item-desc">${b.desc}</div>
+        <div class="item-footer">
+          <div class="item-cost">🍪 ${fmt(cost)}</div>
+          <div class="item-cps">${cps.toFixed(1)} cps each</div>
+        </div>
+      `;
+      body.appendChild(div);
+    });
+  } else {
+    let anyShown = false;
+    UPGRADES.forEach(u => {
+      if (!u.req()) return;
+      anyShown = true;
+      const purchased = !!state.upgrades[u.id];
+      const canAfford = !purchased && state.cookies >= u.cost;
+      const div = document.createElement('div');
+      div.className = 'upgrade-item ' + (purchased ? 'purchased' : canAfford ? 'can-afford' : 'cannot-afford');
+      div.onclick = () => buyUpgrade(u.id);
+      div.innerHTML = `
+        <div class="upgrade-name">${u.icon} ${u.name} ${purchased ? '✓' : ''}</div>
+        <div class="upgrade-desc">${u.desc}</div>
+        <div class="upgrade-cost">🍪 ${fmt(u.cost)}</div>
+      `;
+      body.appendChild(div);
+    });
+    if (!anyShown) {
+      body.innerHTML = '<div style="color: var(--text-muted); font-size: 0.7rem; text-align:center; padding: 2rem; font-family: Cinzel, serif; letter-spacing: 2px;">UNLOCK UPGRADES BY CLICKING AND BUILDING...</div>';
+    }
+  }
+}
+
+const MILESTONES = [
+  { name: 'HUMBLE BAKER', goal: 100 },
+  { name: 'APPRENTICE BAKER', goal: 1000 },
+  { name: 'JOURNEYMAN', goal: 10000 },
+  { name: 'MASTER BAKER', goal: 100000 },
+  { name: 'GRAND WIZARD', goal: 1000000 },
+  { name: 'COOKIE BARON', goal: 10000000 },
+  { name: 'ARCHDUKE OF DOUGH', goal: 100000000 },
+  { name: 'DIVINE PASTRY CHEF', goal: 1000000000 },
+  { name: 'ASCENDED COOKIE GOD', goal: Infinity },
+];
+
+function updateUI() {
+  document.getElementById('cookie-count').textContent = fmt(state.cookies);
+  document.getElementById('cps-display').textContent = fmt(state.cps);
+  document.getElementById('all-time').textContent = fmt(state.allTime);
+  document.getElementById('total-clicks').textContent = fmt(state.clicks);
+  document.getElementById('stat-click-power').textContent = fmt(state.clickPower);
+  document.getElementById('stat-multiplier').textContent = '×' + state.multiplier.toFixed(1);
+  document.getElementById('stat-buildings').textContent = Object.values(state.buildings).reduce((a,b)=>a+b,0);
+  document.getElementById('stat-upgrades').textContent = Object.keys(state.upgrades).length;
+
+  // Milestone
+  const m = MILESTONES.find(x => state.allTime < x.goal) || MILESTONES[MILESTONES.length-1];
+  const prev = MILESTONES[MILESTONES.indexOf(m)-1];
+  const prevGoal = prev ? prev.goal : 0;
+  const pct = m.goal === Infinity ? 100 : Math.min(100, ((state.allTime - prevGoal) / (m.goal - prevGoal)) * 100);
+  document.getElementById('milestone-title').textContent = m.name;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = fmt(state.allTime) + ' / ' + (m.goal === Infinity ? '∞' : fmt(m.goal));
+
+  // Cookie glow if CPS > 0
+  document.getElementById('cookie-btn').classList.toggle('glow', state.cps > 0);
+
+  renderShop();
+  renderAchievements();
+}
+
+function renderAchievements() {
+  const list = document.getElementById('achievements-list');
+  list.innerHTML = '';
+  ACHIEVEMENTS.forEach(a => {
+    const earned = a.check();
+    const div = document.createElement('div');
+    let cls = 'badge' + (earned ? '' : ' locked') + (a.isCheater && earned ? ' cheater' : '');
+    div.className = cls;
+    div.innerHTML = a.icon + ' ' + (earned ? a.name : (a.isCheater ? '???' : a.name));
+    div.title = earned ? a.name : '???';
+    div.onclick = () => openAchModal(a, earned);
+    list.appendChild(div);
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function spawnGoldenCookie() {
+  const now = Date.now();
+  if (now - state.lastGoldenCookie < 60000) return;
+  state.lastGoldenCookie = now;
+
+  const gc = document.createElement('div');
+  gc.className = 'golden-cookie';
+  gc.textContent = '🌟';
+  gc.style.left = (10 + Math.random() * 70) + '%';
+  gc.style.top = (10 + Math.random() * 70) + '%';
+  gc.title = 'Golden Cookie! Click it!';
+  gc.onclick = () => {
+    showToast('🌟 GOLDEN COOKIE! 7× production for 30 seconds!');
+    state.goldenMultiplierEnd = Date.now() + 30000;
+    state.goldenCookiesClicked++;
+    checkAchievements();
+    gc.remove();
+  };
+  document.body.appendChild(gc);
+  setTimeout(() => { if (gc.parentNode) gc.remove(); }, 15000);
+}
+
+function resetGame() {
+  if (!confirm('Reset all progress? The cookies... they will be lost.')) return;
+  Object.assign(state, { cookies:0, allTime:0, clicks:0, cps:0, clickPower:1, multiplier:1, upgrades:{}, buildings:{}, lastGoldenCookie:0, goldenMultiplierEnd:0, goldenCookiesClicked:0, cheaterDetected:false, maxCps:0 });
+  earnedAchievements.clear();
+  updateUI();
+  showToast('The ritual is complete. Begin anew.');
+}
+
+// Game loop
+let lastTick = Date.now();
+function tick() {
+  const now = Date.now();
+  const dt = (now - lastTick) / 1000;
+  lastTick = now;
+  if (state.cps > 0) {
+    const earned = state.cps * dt;
+    state.cookies += earned;
+    state.allTime += earned;
+    document.getElementById('cookie-count').textContent = fmt(state.cookies);
+  }
+  // Spawn golden cookies every ~90s randomly
+  if (Math.random() < 0.003) spawnGoldenCookie();
+  requestAnimationFrame(tick);
+}
+
+// Initial render
+updateUI();
+tick();
+
+// UI refresh every 500ms for shop affordability
+setInterval(updateUI, 500);
+</script>
+</body>
+</html>
